@@ -1,0 +1,107 @@
+{
+  "info": {
+    "name": "DocGen API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Document Generation Service – full API collection"
+  },
+  "variable": [
+    { "key": "baseUrl",    "value": "http://localhost:3000" },
+    { "key": "batchId",    "value": "" },
+    { "key": "documentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "GET /metrics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/metrics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batches",
+      "item": [
+        {
+          "name": "POST /api/documents/batch – 5 docs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('batchId', json.data.batchId);",
+                  "pm.test('Status 202', () => pm.response.to.have.status(202));",
+                  "pm.test('Has batchId', () => pm.expect(json.data.batchId).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/documents/batch",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\"u-001\",\"u-002\",\"u-003\",\"u-004\",\"u-005\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/documents/batch – 1000 docs",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/documents/batch",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [{{#repeat 1000}}\"user-{{@index}}\"{{^last}},{{/last}}{{/repeat}}]\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/documents/batch/:batchId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.documentIds && json.data.documentIds.length > 0) {",
+                  "  pm.collectionVariables.set('documentId', json.data.documentIds[0]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/documents/batch/{{batchId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "GET /api/documents/:documentId (PDF)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
